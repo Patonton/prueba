@@ -1,0 +1,82 @@
+*{
+    box-sizing: border-box;
+}
+
+body{
+    background-color: rgb(128, 38, 211);
+    color: white;
+}
+#plantilla body nav div a{
+    color: rgb(0, 0, 0);
+    text-decoration: none;
+}
+header{
+    border: black 2px solid;
+    border-radius: 4em;
+    margin: 10px;
+    padding: 12px;
+}
+
+nav{
+    border: green 3px solid;
+}
+
+
+main{
+    border: brown 4px solid;
+}
+
+
+footer{ 
+    border: white 5px solid;
+}
+
+@media only screen and (max-width:600px){
+    body{
+background-color: rgb(255, 0, 128);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+}
+
+/*Disenodel menu*/
+ul{
+
+    display: flex;
+    float: left;
+    list-style: none;
+}
+li{
+    text-decoration: none;
+}
+ul li a{
+    text-decoration: none;
+    background-color: burlywood;
+}
+ul li a:hover{
+    background-color: darkgreen;
+    color: black;
+}
+
+#diseno de perfil{
+    margin: 10px;
+    display: flex;
+    flex-direction: row;
+}
+aside{
+    border: rgb(194, 205, 206) 2px solid;
+    margin: 10px;
+}
+
+aside ul{
+    border: black 2px solid;
+    display: flex;
+    flex-direction: column;
+}
+
+section{
+    border: rgb(175, 18, 196) 2px solid;
+    margin: .5em .5em 0;
+}   

@@ -1,0 +1,24 @@
+{% extends 'plantilla.html' %}
+
+{% block titulo %}
+ Home:)
+{% endblock %}
+
+{% block cabecera %}
+    Pagina de inicio
+{% endblock %}
+
+<img src="{{ url_for('static', filename='img/Fotos/ramo_1.png') }}"
+     class="d-block w-100" style="height:450px; object-fit:cover;" alt="Ramo de flores">
+
+{% block main %}
+  
+<section> 
+        <p>Seccion principal</p>
+    </section>
+
+    <section>
+        <p>Otra seccion</p>
+    </section>
+    
+{% endblock %}

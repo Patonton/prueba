@@ -1,0 +1,65 @@
+ {% extends "plantilla.html" %}
+
+{% block title %}TUXTEDO — Crear cuenta{% endblock %}
+
+{% block main %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h2 class="text-center mb-4">Crear cuenta</h2>
+
+        <form method="POST" action="{{ url_for('formulario') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.nombre.label }}
+                {{ form.nombre(class="form-control") }}
+                {% for error in form.nombre.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.apellido.label }}
+                {{ form.apellido(class="form-control") }}
+                {% for error in form.apellido.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.numero.label }}
+                {{ form.numero(class="form-control") }}
+                {% for error in form.numero.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.correo.label }}
+                {{ form.correo(class="form-control") }}
+                {% for error in form.correo.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class="form-control") }}
+                {% for error in form.password.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.confirmar_password.label }}
+                {{ form.confirmar_password(class="form-control") }}
+                {% for error in form.confirmar_password.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group form-check">
+                {{ form.terminos(class="form-check-input") }}
+                {{ form.terminos.label(class="form-check-label") }}
+                {% for error in form.terminos.errors %}<br><small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-block") }}
+
+            <p class="text-center mt-3">
+                ¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

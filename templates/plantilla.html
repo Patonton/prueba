@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" type="text/css">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.6.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='img/Fotos/logo_tuxtedo.jpeg') }}">
+    <title>{% block title %}TUXTEDO{% endblock %}</title>
+
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar navbar-light bg-light d-flex justify-content-between align-items-center px-3">
+
+        <!-- Izquierda: foto de perfil -->
+        <a href="{% if session.get('usuario') %}{{ url_for('perfil') }}{% else %}{{ url_for('login') }}{% endif %}"
+           class="d-flex align-items-center text-decoration-none">
+            <img src="{{ url_for('static', filename='img/perfil-default.svg') }}"
+                 alt="Perfil" class="rounded-circle" width="40" height="40">
+        </a>
+
+        <!-- Centro: título -->
+        <a class="navbar-brand mb-0 mx-auto d-flex align-items-center" href="{{ url_for('index') }}">
+    <img src="{{ url_for('static', filename='img/Fotos/logo_tuxtedo.jpeg') }}"
+         alt="TUXTEDO" height="50" class="rounded-circle mr-2">
+    TUXTEDO
+</a>
+        <!-- Derecha: menú hamburguesa (dropdown) -->
+        <div class="dropdown">
+            <button class="btn btn-outline-secondary" type="button" id="menuHamburguesa"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="menuHamburguesa">
+                <a class="dropdown-item" href="{{ url_for('index') }}">Inicio</a>
+                <a class="dropdown-item" href="{{ url_for('acercade') }}">Acerca de</a>
+                <a class="dropdown-item" href="{{ url_for('formulario') }}">Crear cuenta</a>
+                <a class="dropdown-item" href="{{ url_for('login') }}">Iniciar sesión</a>
+            </div>
+        </div>
+
+    </nav>
+
+    <div id="flashes">
+        <!-- jinja -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                       {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+    </div>
+
+    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    <main class="container mt-4">
+        
+        {% block main %}{% endblock %}
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="bg-light mt-5 pt-4 pb-3">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Contacto</h5>
+                    <p class="mb-1">📞 Teléfono: 442 113 1144</p>
+                    <p class="mb-1">✉️ Correo: contacto@tuxtedo.com</p>
+                    <p class="mb-0">📍 Dirección: Av. Principal 123, Ciudad</p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Síguenos</h5>
+                    <div class="d-flex">
+                        <img src="{{ url_for('static', filename='img/Fotos/ramo2.jpeg') }}" width="60" height="60" class="mr-2 rounded" style="object-fit:cover;" alt="Flores">
+                        <img src="{{ url_for('static', filename='img/Fotos/ramo_1.png') }}" width="60" height="60" class="mr-2 rounded" style="object-fit:cover;" alt="Ramo">
+                        <img src="{{ url_for('static', filename='img/Fotos/ramo_crochet.jpeg') }}" width="60" height="60" class="rounded" style="object-fit:cover;" alt="Ramo crochet">
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <p class="text-center mb-0">&copy; TUXTEDO — Derechos reservados</p>
+        </div>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.6.2/js/bootstrap.min.js"></script>
+</body>
+</html>

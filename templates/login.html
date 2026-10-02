@@ -1,0 +1,40 @@
+{% extends "plantilla.html" %}
+
+{% block title %}TUXTEDO — Iniciar sesión{% endblock %}
+
+{% block main %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h2 class="text-center mb-4">Iniciar sesión</h2>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.correo.label }}
+                {{ form.correo(class="form-control") }}
+                {% for error in form.correo.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label }}
+                {{ form.password(class="form-control") }}
+                {% for error in form.password.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group form-check">
+                {{ form.recordar(class="form-check-input") }}
+                {{ form.recordar.label(class="form-check-label") }}
+            </div>
+
+            {{ form.submit(class="btn btn-primary btn-block") }}
+
+            <p class="text-center mt-3">
+                ¿No tienes cuenta? <a href="{{ url_for('formulario') }}">Regístrate</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
