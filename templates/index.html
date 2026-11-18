@@ -1,24 +1,94 @@
-{% extends 'plantilla.html' %}
+{% extends "plantilla.html" %}
 
-{% block titulo %}
- Home:)
-{% endblock %}
-
-{% block cabecera %}
-    Pagina de inicio
-{% endblock %}
-
-<img src="{{ url_for('static', filename='img/Fotos/ramo_1.png') }}"
-     class="d-block w-100" style="height:450px; object-fit:cover;" alt="Ramo de flores">
+{% block title %}TUXTEDO — Inicio{% endblock %}
 
 {% block main %}
-  
-<section> 
-        <p>Seccion principal</p>
-    </section>
 
-    <section>
-        <p>Otra seccion</p>
-    </section>
-    
+<!-- ===== CARRUSEL ===== -->
+<div id="carruselFlores" class="carousel slide mb-5" data-ride="carousel">
+    <ol class="carousel-indicators">
+        <li data-target="#carruselFlores" data-slide-to="0" class="active"></li>
+        <li data-target="#carruselFlores" data-slide-to="1"></li>
+        <li data-target="#carruselFlores" data-slide-to="2"></li>
+    </ol>
+    <div class="carousel-inner rounded">
+        <div class="carousel-item active">
+            <img src="{{ url_for('static', filename='img/Fotos/ramo_1.png') }}"
+                 class="d-block w-100" style="height:450px; object-fit:cover;" alt="Ramo de flores">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>Ramos frescos</h5>
+                <p>Hechos con cariño cada día.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{{ url_for('static', filename='img/Fotos/ramo_crochet.jpeg') }}"
+                 class="d-block w-100" style="height:450px; object-fit:cover;" alt="Ramo de crochet">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>Flores de crochet</h5>
+                <p>Tejidas a mano para que duren siempre.</p>
+            </div>
+        </div>
+        <div class="carousel-item">
+            <img src="{{ url_for('static', filename='img/Fotos/ramo2.jpeg') }}"
+                 class="d-block w-100" style="height:450px; object-fit:cover;" alt="Arreglo floral">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>Arreglos florales</h5>
+                <p>Para cada ocasión especial.</p>
+            </div>
+        </div>
+    </div>
+    <a class="carousel-control-prev" href="#carruselFlores" role="button" data-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="sr-only">Anterior</span>
+    </a>
+    <a class="carousel-control-next" href="#carruselFlores" role="button" data-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="sr-only">Siguiente</span>
+    </a>
+</div>
+
+<!-- ===== CATEGORÍAS ===== -->
+<h3 class="text-center mb-4">Nuestras categorías</h3>
+<div class="row text-center mb-5">
+    <div class="col-6 col-md-4 col-lg mb-4">
+        <a href="{{ url_for('catalogo', categoria_id=1) }}" class="d-block h-100 text-decoration-none text-reset">
+            <div class="card h-100"><div class="card-body py-4">
+                <div style="font-size:2.5rem;">1</div>
+                <h6 class="mt-2 mb-0">Ramos</h6>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg mb-4">
+        <a href="{{ url_for('catalogo', categoria_id=2) }}" class="d-block h-100 text-decoration-none text-reset">
+            <div class="card h-100"><div class="card-body py-4">
+                <div style="font-size:2.5rem;">2</div>
+                <h6 class="mt-2 mb-0">Arreglos</h6>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg mb-4">
+        <a href="{{ url_for('catalogo', categoria_id=3) }}" class="d-block h-100 text-decoration-none text-reset">
+            <div class="card h-100"><div class="card-body py-4">
+                <div style="font-size:2.5rem;">3</div>
+                <h6 class="mt-2 mb-0">Plantas</h6>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg mb-4">
+        <a href="{{ url_for('catalogo', categoria_id=4) }}" class="d-block h-100 text-decoration-none text-reset">
+            <div class="card h-100"><div class="card-body py-4">
+                <div style="font-size:2.5rem;">4</div>
+                <h6 class="mt-2 mb-0">Ocasiones especiales</h6>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-lg mb-4">
+        <a href="{{ url_for('catalogo', categoria_id=5) }}" class="d-block h-100 text-decoration-none text-reset">
+            <div class="card h-100"><div class="card-body py-4">
+                <div style="font-size:2.5rem;">5</div>
+                <h6 class="mt-2 mb-0">Sustentos</h6>
+            </div></div>
+        </a>
+    </div>
+</div>
 {% endblock %}

@@ -1,82 +1,92 @@
-*{
-    box-sizing: border-box;
+/* ===== TUXTEDO: paleta tomada del logo ===== */
+:root {
+    --tux-negro: #1c1c1e;
+    --tux-marfil: #faf6f1;
+    --tux-gris: #e8e2da;
+    --tux-rosa: #f2b8ae;
+    --tux-oliva: #5f6f4b;
 }
 
-body{
-    background-color: rgb(128, 38, 211);
-    color: white;
-}
-#plantilla body nav div a{
-    color: rgb(0, 0, 0);
-    text-decoration: none;
-}
-header{
-    border: black 2px solid;
-    border-radius: 4em;
-    margin: 10px;
-    padding: 12px;
+body {
+    background-color: var(--tux-marfil);
+    color: var(--tux-negro);
 }
 
-nav{
-    border: green 3px solid;
+h1, h2, h3, h4, h5, .navbar-brand {
+    font-family: Georgia, "Times New Roman", serif;
 }
 
+a { color: var(--tux-oliva); }
+a:hover { color: var(--tux-negro); }
 
-main{
-    border: brown 4px solid;
-}
-
-
-footer{ 
-    border: white 5px solid;
-}
-
-@media only screen and (max-width:600px){
-    body{
-background-color: rgb(255, 0, 128);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-    }
+/* Navbar */
+.navbar.bg-dark { background-color: var(--tux-negro) !important; }
+.navbar-dark .navbar-brand { color: var(--tux-marfil); }
+.navbar .btn-outline-secondary { border-color: rgba(250, 246, 241, .5); }
+.navbar .btn-outline-secondary:hover,
+.navbar .btn-outline-secondary:focus,
+.navbar .btn-outline-secondary:not(:disabled):not(.disabled):active {
+    background-color: rgba(242, 184, 174, .25);
+    border-color: var(--tux-rosa);
+    box-shadow: none;
 }
 
-/*Disenodel menu*/
-ul{
-
-    display: flex;
-    float: left;
-    list-style: none;
-}
-li{
-    text-decoration: none;
-}
-ul li a{
-    text-decoration: none;
-    background-color: burlywood;
-}
-ul li a:hover{
-    background-color: darkgreen;
-    color: black;
+/* Menú desplegable */
+.dropdown-menu { border-color: var(--tux-gris); }
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--tux-rosa);
+    color: var(--tux-negro);
 }
 
-#diseno de perfil{
-    margin: 10px;
-    display: flex;
-    flex-direction: row;
+/* Botones */
+.btn-primary {
+    background-color: var(--tux-negro);
+    border-color: var(--tux-negro);
+    color: var(--tux-marfil);
 }
-aside{
-    border: rgb(194, 205, 206) 2px solid;
-    margin: 10px;
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:not(:disabled):not(.disabled):active {
+    background-color: var(--tux-rosa);
+    border-color: var(--tux-rosa);
+    color: var(--tux-negro);
+    box-shadow: 0 0 0 .2rem rgba(242, 184, 174, .5);
 }
 
-aside ul{
-    border: black 2px solid;
-    display: flex;
-    flex-direction: column;
+/* Formularios */
+.form-control:focus {
+    border-color: var(--tux-rosa);
+    box-shadow: 0 0 0 .2rem rgba(242, 184, 174, .35);
 }
 
-section{
-    border: rgb(175, 18, 196) 2px solid;
-    margin: .5em .5em 0;
-}   
+/* Carrusel y categorías */
+.carousel-caption {
+    background: rgba(28, 28, 30, .55);
+    border-radius: .5rem;
+    padding: .5rem 1rem;
+}
+.card {
+    border: 1px solid var(--tux-gris);
+    transition: transform .2s, box-shadow .2s;
+}
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 .5rem 1rem rgba(28, 28, 30, .12);
+}
+
+/* Tabla del historial de pedidos */
+.table-striped tbody tr:nth-of-type(odd) { background-color: rgba(242, 184, 174, .15); }
+
+/* Footer */
+footer.bg-light {
+    background-color: var(--tux-negro) !important;
+    color: var(--tux-marfil);
+}
+footer h5 { color: var(--tux-rosa); }
+footer hr { border-top-color: rgba(250, 246, 241, .2); }
+
+/* Filtros del catálogo */
+.nav-pills .nav-link { color: var(--tux-oliva); }
+.nav-pills .nav-link.active { background-color: var(--tux-negro); color: var(--tux-marfil); }
+.nav-pills .nav-link:hover:not(.active) { background-color: rgba(242, 184, 174, .25); }

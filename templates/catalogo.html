@@ -1,0 +1,40 @@
+{% extends "plantilla.html" %}
+
+{% block title %}TUXTEDO — Catálogo{% endblock %}
+
+{% block main %}
+
+<h2 class="text-center mb-4">Catálogo</h2>
+
+<ul class="nav nav-pills justify-content-center mb-4">
+    <li class="nav-item">
+        <a class="nav-link {% if not categoria_id %}active{% endif %}" href="{{ url_for('catalogo') }}">Todos</a>
+    </li>
+    {% for c in categorias %}
+    <li class="nav-item">
+        <a class="nav-link {% if categoria_id == c.id %}active{% endif %}"
+           href="{{ url_for('catalogo', categoria_id=c.id) }}">{{ c.nombre }}</a>
+    </li>
+    {% endfor %}
+</ul>
+
+{% if productos %}
+<div class="row">
+    {% for p in productos %}
+    <div class="col-12 col-sm-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <span class="badge badge-light align-self-start mb-2">{{ p.categoria }}</span>
+                <h5 class="card-title">{{ p.nombre }}</h5>
+                <p class="card-text text-muted flex-grow-1">{{ p.descripcion or '' }}</p>
+                <p class="h5 mb-0">${{ "%.2f"|format(p.precio_venta) }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-center text-muted">Todavía no hay productos en esta categoría.</p>
+{% endif %}
+
+{% endblock %}

@@ -5,6 +5,11 @@
 {% block main %}
 
 <div class="row">
+    {% if 'userlevel' == "admin" %}
+
+    
+
+    {% elif 'userlevel' == "usuario" %}
 
     <!-- ===== DATOS DEL USUARIO ===== -->
     <div class="col-md-4 text-center mb-4">
@@ -18,31 +23,35 @@
         <h2 class="mb-4">Mi perfil</h2>
 
         <form method="POST" action="{{ url_for('perfil') }}">
+    {{ form.hidden_tag() }}
 
-            <div class="form-group">
-                <label for="nombre">Nombre</label>
-                <input type="text" class="form-control" id="nombre" name="nombre" value="{{ usuario.nombre if usuario else '' }}">
-            </div>
+    <div class="form-group">
+        {{ form.nombre.label }}
+        {{ form.nombre(class="form-control") }}
+        {% for error in form.nombre.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+    </div>
 
-            <div class="form-group">
-                <label for="apellido">Apellido</label>
-                <input type="text" class="form-control" id="apellido" name="apellido" value="{{ usuario.apellido if usuario else '' }}">
-            </div>
+    <div class="form-group">
+        {{ form.apellido.label }}
+        {{ form.apellido(class="form-control") }}
+        {% for error in form.apellido.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+    </div>
 
-            <div class="form-group">
-                <label for="numero">Número de teléfono</label>
-                <input type="tel" class="form-control" id="numero" name="numero" value="{{ usuario.numero if usuario else '' }}">
-            </div>
+    <div class="form-group">
+        {{ form.numero.label }}
+        {{ form.numero(class="form-control") }}
+        {% for error in form.numero.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+    </div>
 
-            <div class="form-group">
-                <label for="correo">Correo electrónico</label>
-                <input type="email" class="form-control" id="correo" name="correo" value="{{ usuario.correo if usuario else '' }}" readonly>
-                <small class="form-text text-muted">El correo no se puede cambiar.</small>
-            </div>
+    <div class="form-group">
+        <label for="correo">Correo electrónico</label>
+        <input type="email" class="form-control" id="correo" value="{{ usuario.correo }}" readonly>
+        <small class="form-text text-muted">El correo no se puede cambiar.</small>
+    </div>
 
-            <button type="submit" class="btn btn-primary">Guardar cambios</button>
-            <a href="#" class="btn btn-link">Cambiar contraseña</a>
-        </form>
+    {{ form.submit(class="btn btn-primary") }}
+    <a href="#" class="btn btn-link">Cambiar contraseña</a>
+</form>
     </div>
 </div>
 
@@ -97,8 +106,7 @@
             <td></td>
         </tr>
     </tbody>
-</table>
-
+ </table>
 </div>
-
+    {% endif %}
 {% endblock %}

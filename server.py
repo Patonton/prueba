@@ -1,6 +1,7 @@
 # librerias y recursos de la app
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_wtf import FlaskForm
+from functools import wraps
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired, Email, EqualTo, Length
 
@@ -29,6 +30,15 @@ app.config['MYSQL_CURSORCLASS'] = 'DictCursor'   # las filas llegan como diccion
 
 database = MySQL(app)
 
+#validar sesión
+def validar_sesion(f):
+    @wraps(f)
+    def funcion_decoradora(*args, **kwargs):
+        if 'usuario' not in session:
+            flash('Debes iniciar sesión para acceder a esta página.', 'info')
+            return redirect(url_for('login'))
+        return f(*args, **kwargs)
+    return funcion_decoradora
 
 # ---------- Formularios (Flask-WTF) ----------
 class RegistroForm(FlaskForm):
@@ -57,6 +67,12 @@ class LoginForm(FlaskForm):
     recordar = BooleanField('Recordarme')
     submit = SubmitField('Iniciar sesión')
 
+
+class PerfilForm(FlaskForm):
+    nombre = StringField('Nombre', validators=[DataRequired()])
+    apellido = StringField('Apellido', validators=[DataRequired()])
+    numero = StringField('Número de teléfono', validators=[DataRequired()])
+    submit = SubmitField('Guardar cambios')
 
 # ---------- Rutas ----------
 
@@ -123,10 +139,26 @@ def login():
     return render_template('login.html', form=form)
 
 
-@app.route('/perfil')
+@app.route('/perfil', methods=['GET', 'POST'])
 def perfil():
-    if not session.get('usuario'):
-        return redirect(url_for('login'))
+    @validar_sesion
+    def perfil():
+        if not session.get('usuario'):
+            return redirect(url_for('login'))
+
+    form = PerfilForm()
+
+    if form.validate_on_submit():
+        cur = database.connection.cursor()
+        cur.execute(
+            "UPDATE usuarios SET nombre = %s, apellido = %s, numero = %s WHERE id = %s",
+            (form.nombre.data.strip(), form.apellido.data.strip(),
+             form.numero.data.strip(), session['usuario'])
+        )
+        database.connection.commit()
+        cur.close()
+        flash('Datos actualizados.', 'success')
+        return redirect(url_for('perfil'))
 
     cur = database.connection.cursor()
     cur.execute(
@@ -140,14 +172,39 @@ def perfil():
         session.clear()
         return redirect(url_for('login'))
 
-    return render_template('perfil.html', usuario=usuario)
+    if not form.is_submitted():   # primera vez que se abre: rellenar con los datos guardados
+        form.nombre.data = usuario['nombre']
+        form.apellido.data = usuario['apellido']
+        form.numero.data = usuario['numero']
 
+    return render_template('perfil.html', form=form, usuario=usuario)
 
 @app.route('/logout')
 def logout():
     session.clear()
     return redirect(url_for('index'))
 
+@app.route('/catalogo')
+@app.route('/catalogo/<int:categoria_id>')
+def catalogo(categoria_id=None):
+    cur = database.connection.cursor()
+    cur.execute("SELECT id, nombre FROM categorias ORDER BY id")
+    categorias = cur.fetchall()
+
+    consulta = (
+        "SELECT p.id, p.nombre, p.descripcion, p.precio_venta, c.nombre AS categoria "
+        "FROM productos p JOIN categorias c ON c.id = p.categoria_id "
+        "WHERE p.disponible = 1"
+    )
+    if categoria_id:
+        cur.execute(consulta + " AND p.categoria_id = %s ORDER BY p.nombre", (categoria_id,))
+    else:
+        cur.execute(consulta + " ORDER BY c.id, p.nombre")
+    productos = cur.fetchall()
+    cur.close()
+
+    return render_template('catalogo.html', categorias=categorias,
+                           productos=productos, categoria_id=categoria_id)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)
