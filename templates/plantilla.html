@@ -30,6 +30,11 @@
         <div class="dropdown">
             <button class="btn btn-outline-secondary" type="button" id="menuHamburguesa"data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <span class="navbar-toggler-icon"></span>
+
+                {% if session.get('rol') == 'admin' %}
+                <a class="dropdown-item" href="{{ url_for('producto_nuevo') }}">Agregar un nuevo producto</a>
+                {% endif %}
+                
             </button>
             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="menuHamburguesa">
                 <a class="dropdown-item" href="{{ url_for('index') }}">Inicio</a>
