@@ -4,17 +4,22 @@
 
 {% block main %}
 
-<div class="row">
-    {% if 'userlevel' == "admin" %}
+{% if session.get('rol') == 'admin' %}
+<div class="alert alert-dark d-flex justify-content-between align-items-center">
+    <span>Panel de administración</span>
+    <a href="{{ url_for('producto_nuevo') }}" class="btn btn-primary btn-sm">Agregar producto</a>
+</div>
+{% endif %}
 
-    
+
+<div class="row">
+
 
     {% elif 'userlevel' == "usuario" %}
 
     <!-- ===== DATOS DEL USUARIO ===== -->
     <div class="col-md-4 text-center mb-4">
-        <img src="https://via.placeholder.com/150x150/cccccc/333333?text=Foto"
-             class="rounded-circle mb-3" alt="Foto de perfil">
+        <img src="https://via.placeholder.com/150x150/cccccc/333333?text=Foto"class="rounded-circle mb-3" alt="Foto de perfil">
         <br>
         <button class="btn btn-outline-secondary btn-sm">Cambiar foto</button>
     </div>

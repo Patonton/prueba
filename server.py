@@ -1,9 +1,9 @@
 # librerias y recursos de la app
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, redirect, url_for, session, flash, request
 from flask_wtf import FlaskForm
 from functools import wraps
-from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import DataRequired, Email, EqualTo, Length
+from wtforms import StringField, PasswordField, BooleanField, SubmitField, DecimalField, SelectField, TextAreaField
+from wtforms.validators import DataRequired, Email, EqualTo, Length, InputRequired, NumberRange, Optional
 
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -74,7 +74,39 @@ class PerfilForm(FlaskForm):
     numero = StringField('Número de teléfono', validators=[DataRequired()])
     submit = SubmitField('Guardar cambios')
 
+class ProductoForm(FlaskForm):
+    nombre = StringField('Nombre', validators=[DataRequired(), Length(max=150)])
+    description = TextAreaField('Descripción', validators=[DataRequired()])
+    precio_compra = DecimalField('Precio de compra', places=2, validators=[InputRequired(), NumberRange(min=0)])
+    precio_venta = DecimalField('Precio de venta', places=2, validators=[InputRequired(), NumberRange(min=0)])
+    categoria_id = SelectField('Categoría', coerce=int)
+    disponible = BooleanField('Disponible', default=True)
+    submit = SubmitField('Guardar producto')
+    
 # ---------- Rutas ----------
+@app.route ('/admin/productos', methods=['GET', 'POST'])
+@admin_required
+def producto_nuevo():
+    form = ProductoForm()
+    # Obtener las categorías de la base de datos para el SelectField
+    cur = database.connection.cursor()
+    cur.execute("SELECT id, nombre FROM categorias ORDER BY nombre")
+    form.categoria_id.choices = [(c['id'], c['nombre']) for c in cur.fetchall()]
+    
+    if form.validate_on_submit():
+        cur.execute(
+            "INSERT INTO productos (nombre, descripcion, precio_compra, precio_venta, categoria_id, disponible) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (form.nombre.data.strip(), form.descripcion.data or None, form.precio_compra.data, form.precio_venta.data, form.categoria_id.data, form.disponible.data)
+        )
+        database.connection.commit()
+        cur.close()
+        flash('Producto creado exitosamente.', 'success')
+        return redirect(url_for('pruducto_nuevo'))  # Redirigir a la misma página para crear otro producto
+    
+    cur.close()
+    return render_template('producto_nuevo.html', form=form)
+
 
 @app.route('/')
 def index():
@@ -116,6 +148,17 @@ def formulario():
         return redirect(url_for('login'))
     return render_template('formulario.html', form=form)
 
+def admin_required(f):
+    @wraps(f)
+    def decorada(*arg, **kwargs):
+        if not session.get('usuario'):
+            flash('Inicia sesion para continuar.', 'danger')
+            return redirect(url_for('login'))
+        if session.get('rol') != 'admin':
+            flash('fuera chusma', 'danger')
+            return redirect(url_for('index'))
+        return f(*arg, **kwargs)
+    return decorada
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -131,6 +174,7 @@ def login():
         if usuario and check_password_hash(usuario['password'], form.password.data):
             session.clear()
             session['usuario'] = usuario['id']   # guardamos el id del usuario
+            session['rol'] = usuario['rol'] 
             session.permanent = form.recordar.data
             return redirect(url_for('index'))
 
