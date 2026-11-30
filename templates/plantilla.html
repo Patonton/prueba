@@ -27,21 +27,22 @@
     TUXTEDO
 </a>
         <!-- Derecha: menú hamburguesa -->
-        <div class="dropdown">
-            <button class="btn btn-outline-secondary" type="button" id="menuHamburguesa"data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <span class="navbar-toggler-icon"></span>
+        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="menuHamburguesa">
+            {% if session.get('rol') == 'admin' %}
+             <a class="dropdown-item" href="{{ url_for('producto_nuevo') }}">Agregar producto</a>
+            {% endif %}
 
-                {% if session.get('rol') == 'admin' %}
-                <a class="dropdown-item" href="{{ url_for('producto_nuevo') }}">Agregar un nuevo producto</a>
-                {% endif %}
-                
-            </button>
-            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="menuHamburguesa">
-                <a class="dropdown-item" href="{{ url_for('index') }}">Inicio</a>
-                <a class="dropdown-item" href="{{ url_for('acercade') }}">Acerca de</a>
-                <a class="dropdown-item" href="{{ url_for('catalogo') }}">Catálogo</a>
+            <a class="dropdown-item" href="{{ url_for('index') }}">Inicio</a>
+            <a class="dropdown-item" href="{{ url_for('acercade') }}">Acerca de</a>
+            <a class="dropdown-item" href="{{ url_for('catalogo') }}">Catálogo</a>
+
+            {% if session.get('usuario') %}
                 <a class="dropdown-item" href="{{ url_for('formulario') }}">Crear cuenta</a>
                 <a class="dropdown-item" href="{{ url_for('login') }}">Iniciar sesión</a>
+            {% else %}
+                <a class="dropdown-item" href="{{ url_for('perfil') }}">Mi perfil</a>
+                <a class="dropdown-item" href="{{ url_for('logout') }}">Cerrar sesión</a>
+            {% endif %} 
             </div>
         </div>
 
@@ -67,7 +68,8 @@
     <!-- ===== CONTENIDO PRINCIPAL ===== -->
     <main class="container mt-4">
         
-        {% block main %}{% endblock %}
+        {% block main %}
+        {% endblock %}
     </main>
 
     <!-- ===== FOOTER ===== -->

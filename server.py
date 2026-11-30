@@ -94,6 +94,7 @@ def admin_required(f):
             return redirect(url_for('index'))
         return f(*arg, **kwargs)
     return decorada
+
     
 # ---------- Rutas ----------
 
@@ -102,7 +103,7 @@ def admin_required(f):
 def producto_nuevo():
     form = ProductoForm()
     # Obtener las categorías de la base de datos para el SelectField
-    cur = database.connection.cursor()
+    cur = database.connection.cursor(cursorclass=database.connection.cursor().cursorclass)
     cur.execute("SELECT id, nombre FROM categorias ORDER BY nombre")
     form.categoria_id.choices = [(c['id'], c['nombre']) for c in cur.fetchall()]
      
@@ -170,14 +171,14 @@ def login():
         correo = form.correo.data.strip().lower()
 
         cur = database.connection.cursor()
-        cur.execute("SELECT id, password FROM usuarios WHERE correo = %s", (correo,))
+        cur.execute("SELECT id, password, rol FROM usuarios WHERE correo = %s", (correo,))
         usuario = cur.fetchone()
         cur.close()
 
         if usuario and check_password_hash(usuario['password'], form.password.data):
             session.clear()
             session['usuario'] = usuario['id']   # guardamos el id del usuario
-            session['rol'] = usuario['rol'] if 'rol' in usuario else 'user'  # guardamos el rol del usuario, por defecto 'user'
+            session['rol'] = usuario['rol'] if usuario.get('rol') else 'user'  # guardamos el rol del usuario, por defecto 'user'
             session.permanent = form.recordar.data
             return redirect(url_for('index')) 
 

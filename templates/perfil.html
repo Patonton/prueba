@@ -5,13 +5,14 @@
 {% block main %}
 
 {% if session.get('rol') == 'admin' %}
-<div class="alert alert-dark d-flex justify-content-between align-items-center">
+
+ <div class="alert alert-dark d-flex justify-content-between align-items-center">
     <span>Panel de administración</span>
     <a href="{{ url_for('producto_nuevo') }}" class="btn btn-primary btn-sm">Agregar producto</a>
-</div>
+ </div>
 {% endif %}
 
-
+d
 <div class="row">
 
 
