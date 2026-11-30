@@ -177,9 +177,9 @@ def login():
         if usuario and check_password_hash(usuario['password'], form.password.data):
             session.clear()
             session['usuario'] = usuario['id']   # guardamos el id del usuario
-            session['rol'] = usuario['rol'] 
+            session['rol'] = usuario['rol'] if 'rol' in usuario else 'user'  # guardamos el rol del usuario, por defecto 'user'
             session.permanent = form.recordar.data
-            return redirect(url_for('index'))
+            return redirect(url_for('index')) 
 
         # mismo mensaje si falla el correo o la contraseña, a propósito
         flash('Correo o contraseña incorrectos.', 'danger')
@@ -225,6 +225,7 @@ def perfil():
         form.numero.data = usuario['numero']
 
     return render_template('perfil.html', form=form, usuario=usuario)
+
 
 @app.route('/logout')
 def logout():

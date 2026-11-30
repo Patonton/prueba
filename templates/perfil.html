@@ -15,7 +15,7 @@
 <div class="row">
 
 
-    {% elif 'userlevel' == "usuario" %}
+    {% if session.get('rol') == 'user' %}
 
     <!-- ===== DATOS DEL USUARIO ===== -->
     <div class="col-md-4 text-center mb-4">
