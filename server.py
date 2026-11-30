@@ -83,7 +83,20 @@ class ProductoForm(FlaskForm):
     disponible = BooleanField('Disponible', default=True)
     submit = SubmitField('Guardar producto')
     
+def admin_required(f):
+    @wraps(f)
+    def decorada(*arg, **kwargs):
+        if not session.get('usuario'):
+            flash('Inicia sesion para continuar.', 'danger')
+            return redirect(url_for('login'))
+        if session.get('rol') != 'admin':
+            flash('fuera chusma', 'danger')
+            return redirect(url_for('index'))
+        return f(*arg, **kwargs)
+    return decorada
+    
 # ---------- Rutas ----------
+
 @app.route ('/admin/productos', methods=['GET', 'POST'])
 @admin_required
 def producto_nuevo():
@@ -92,7 +105,7 @@ def producto_nuevo():
     cur = database.connection.cursor()
     cur.execute("SELECT id, nombre FROM categorias ORDER BY nombre")
     form.categoria_id.choices = [(c['id'], c['nombre']) for c in cur.fetchall()]
-    
+     
     if form.validate_on_submit():
         cur.execute(
             "INSERT INTO productos (nombre, descripcion, precio_compra, precio_venta, categoria_id, disponible) "
@@ -102,7 +115,7 @@ def producto_nuevo():
         database.connection.commit()
         cur.close()
         flash('Producto creado exitosamente.', 'success')
-        return redirect(url_for('pruducto_nuevo'))  # Redirigir a la misma página para crear otro producto
+        return redirect(url_for('producto_nuevo'))  # Redirigir a la misma página para crear otro producto
     
     cur.close()
     return render_template('producto_nuevo.html', form=form)
@@ -148,17 +161,7 @@ def formulario():
         return redirect(url_for('login'))
     return render_template('formulario.html', form=form)
 
-def admin_required(f):
-    @wraps(f)
-    def decorada(*arg, **kwargs):
-        if not session.get('usuario'):
-            flash('Inicia sesion para continuar.', 'danger')
-            return redirect(url_for('login'))
-        if session.get('rol') != 'admin':
-            flash('fuera chusma', 'danger')
-            return redirect(url_for('index'))
-        return f(*arg, **kwargs)
-    return decorada
+
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
