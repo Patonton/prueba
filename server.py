@@ -11,13 +11,23 @@ from flask_mysqldb import MySQL
 from MySQLdb import IntegrityError
 from dotenv import load_dotenv
 import os
+import uuid
+from werkzeug.utils import secure_filename
+from flask_wtf.file import FileField, FileRequired, FileAllowed
+from flask_wtf.csrf import CSRFProtect
 
 load_dotenv()  # lee las variables del archivo .env
 
 app = Flask(__name__)
 # "or" en vez del valor por defecto de getenv: si APP_KEY existe pero está vacía,
 # getenv devuelve '' y Flask se queda sin clave (sesiones y CSRF fallan)
-app.secret_key = os.getenv('APP_KEY') or 'cambia estopor algo seguro'
+app.secret_key = os.getenv('APP_KEY') or 'ClaveSecreta1234'
+
+csrf = CSRFProtect(app)   # protege todos los POST (lo usa el botón de mostrar/ocultar)
+
+app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads', 'productos')
+app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024   # máximo 5 MB por envío
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 
 # ---------- Conexión a MariaDB/MySQL (Flask-MySQLdb) ----------
@@ -82,8 +92,12 @@ class ProductoForm(FlaskForm):
     precio_venta = DecimalField('Precio de venta', places=2,
                                 validators=[InputRequired(), NumberRange(min=0)])
     categoria_id = SelectField('Categoría', coerce=int)
+    imagen = FileField('Imagen del producto', validators=[
+        FileRequired(message='Selecciona una imagen'),
+        FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Solo se permiten imágenes JPG, PNG o WEBP')])
     disponible = BooleanField('Disponible', default=True)
     submit = SubmitField('Guardar producto')
+    
     
 def admin_required(f):
     @wraps(f)
@@ -235,6 +249,31 @@ def logout():
     session.clear()
     return redirect(url_for('index'))
 
+@app.route('/admin/productos/lista')
+@admin_required
+def productos_admin():
+    cur = database.connection.cursor()
+    cur.execute(
+        "SELECT p.id, p.nombre, p.imagen, p.precio_compra, p.precio_venta, p.disponible, "
+        "p.fecha_ultima_edicion, c.nombre AS categoria "
+        "FROM productos p JOIN categorias c ON c.id = p.categoria_id "
+        "ORDER BY p.id DESC"
+    )
+    productos = cur.fetchall()
+    cur.close()
+    return render_template('productos_admin.html', productos=productos)
+
+
+@app.route('/admin/productos/<int:producto_id>/disponible', methods=['POST'])
+@admin_required
+def producto_alternar(producto_id):
+    cur = database.connection.cursor()
+    cur.execute("UPDATE productos SET disponible = NOT disponible WHERE id = %s", (producto_id,))
+    database.connection.commit()
+    cur.close()
+    return redirect(url_for('productos_admin'))
+
+
 @app.route('/catalogo')
 @app.route('/catalogo/<int:categoria_id>')
 def catalogo(categoria_id=None):
@@ -243,7 +282,7 @@ def catalogo(categoria_id=None):
     categorias = cur.fetchall()
 
     consulta = (
-        "SELECT p.id, p.nombre, p.descripcion, p.precio_venta, c.nombre AS categoria "
+        "SELECT p.id, p.nombre, p.descripcion, p.precio_venta, p.imagen, c.nombre AS categoria "
         "FROM productos p JOIN categorias c ON c.id = p.categoria_id "
         "WHERE p.disponible = 1"
     )
@@ -253,6 +292,8 @@ def catalogo(categoria_id=None):
         cur.execute(consulta + " ORDER BY c.id, p.nombre")
     productos = cur.fetchall()
     cur.close()
+
+
 
     return render_template('catalogo.html', categorias=categorias,
                            productos=productos, categoria_id=categoria_id)

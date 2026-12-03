@@ -5,9 +5,9 @@
 {% block main %}
 <div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
-        <h2 class="text-center mb-4">agregar un producto</h2>
+        <h2 class="text-center mb-4">Agregar producto</h2>
         
-        <form method="POST" action="{{ url_for('productos_formulario') }}">
+        <form method="POST" action="{{ url_for('productos_formulario') }}" enctype="multipart/form-data">
             {{ form.hidden_tag() }}
 
             <div class="form-group">
@@ -23,6 +23,12 @@
             </div>
 
             <div class="form-group">
+                {{ form.precio_compra.label }}
+                {{ form.precio_compra(class="form-control") }}
+                {% for error in form.precio_compra.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group">
                 {{ form.precio_venta.label }}
                 {{ form.precio_venta(class="form-control") }}
                 {% for error in form.precio_venta.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
@@ -34,6 +40,13 @@
                 {% for error in form.categoria_id.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
             </div>
 
+            <div class="form-group">
+                {{ form.imagen.label }}
+                {{ form.imagen(class="form-control-file", accept="image/png,image/jpeg,image/webp", onchange="previsualizar(this)") }}
+                {% for error in form.imagen.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                <img id="vista-previa" class="img-fluid rounded mt-3 d-none" style="max-height:250px;" alt="Vista previa">
+            </div>
+
             <div class="form-group form-check">
                 {{ form.disponible(class="form-check-input") }}
                 {{ form.disponible.label(class="form-check-label") }}
@@ -43,5 +56,18 @@
         </form>
     </div>
 </div>
+
+<script>
+function previsualizar(input) {
+    var img = document.getElementById('vista-previa');
+    if (input.files && input.files[0]) {
+        img.src = URL.createObjectURL(input.files[0]);
+        img.classList.remove('d-none');
+    } else {
+        img.classList.add('d-none');
+    }
+}
+</script>
+
 
 {% endblock %}
