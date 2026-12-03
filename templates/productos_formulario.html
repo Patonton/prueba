@@ -7,7 +7,7 @@
     <div class="col-md-6 col-lg-5">
         <h2 class="text-center mb-4">agregar un producto</h2>
         
-        <form method="POST" action="{{ url_for('producto_nuevo') }}">
+        <form method="POST" action="{{ url_for('productos_formulario') }}">
             {{ form.hidden_tag() }}
 
             <div class="form-group">
@@ -29,9 +29,19 @@
             </div>
 
             <div class="form-group">
-                {{ form.categoria.label }}
-                {{ form.categoria(class="form-control") }}
-                {% for error in form.categoria.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                {{ form.categoria_id.label }}
+                {{ form.categoria_id(class="form-control") }}
+                {% for error in form.categoria_id.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+            </div>
+
+            <div class="form-group form-check">
+                {{ form.disponible(class="form-check-input") }}
+                {{ form.disponible.label(class="form-check-label") }}
             </div>
 
             {{ form.submit(class="btn btn-primary btn-block") }}
+        </form>
+    </div>
+</div>
+
+{% endblock %}

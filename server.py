@@ -76,9 +76,11 @@ class PerfilForm(FlaskForm):
 
 class ProductoForm(FlaskForm):
     nombre = StringField('Nombre', validators=[DataRequired(), Length(max=150)])
-    description = TextAreaField('Descripción', validators=[DataRequired()])
-    precio_compra = DecimalField('Precio de compra', places=2, validators=[InputRequired(), NumberRange(min=0)])
-    precio_venta = DecimalField('Precio de venta', places=2, validators=[InputRequired(), NumberRange(min=0)])
+    descripcion = TextAreaField('Descripción', validators=[DataRequired()])
+    precio_compra = DecimalField('Precio de compra', places=2,
+                                 validators=[InputRequired(), NumberRange(min=0)])
+    precio_venta = DecimalField('Precio de venta', places=2,
+                                validators=[InputRequired(), NumberRange(min=0)])
     categoria_id = SelectField('Categoría', coerce=int)
     disponible = BooleanField('Disponible', default=True)
     submit = SubmitField('Guardar producto')
@@ -100,10 +102,10 @@ def admin_required(f):
 
 @app.route ('/admin/productos', methods=['GET', 'POST'])
 @admin_required
-def producto_nuevo():
+def productos_formulario():
     form = ProductoForm()
     # Obtener las categorías de la base de datos para el SelectField
-    cur = database.connection.cursor(cursorclass=database.connection.cursor().cursorclass)
+    cur = database.connection.cursor()
     cur.execute("SELECT id, nombre FROM categorias ORDER BY nombre")
     form.categoria_id.choices = [(c['id'], c['nombre']) for c in cur.fetchall()]
      
@@ -116,10 +118,10 @@ def producto_nuevo():
         database.connection.commit()
         cur.close()
         flash('Producto creado exitosamente.', 'success')
-        return redirect(url_for('producto_nuevo'))  # Redirigir a la misma página para crear otro producto
+        return redirect(url_for('productos_formulario'))  # Redirigir a la misma página para crear otro producto
     
     cur.close()
-    return render_template('producto_nuevo.html', form=form)
+    return render_template('productos_formulario.html', form=form)
 
 
 @app.route('/')
