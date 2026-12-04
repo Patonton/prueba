@@ -1,0 +1,109 @@
+
+{% extends "plantilla.html" %}
+
+{% block title %}Mi carrito — TUXTEDO{% endblock %}
+
+{% block main %}
+
+<h2 class="text-center mb-4">🛒 Mi carrito de compras</h2>
+
+{% if productos %}
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for p in productos %}
+            <tr>
+                <td>
+                    {% if p.imagen %}
+                    <img src="{{ url_for('static',
+                    filename='uploads/productos/' ~ p.imagen) }}"
+                    width="65" height="65"
+                    style="object-fit:cover;"
+                    class="rounded">
+                    {% endif %}
+                    {{ p.nombre }}
+                </td>
+
+                <td>${{ "%.2f"|format(p.precio_venta) }}</td>
+
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('actualizar_carrito',
+                          producto_id=p.id) }}">
+
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <input type="number" name="cantidad"
+                               value="{{ p.cantidad }}"
+                               min="0" max="99"
+                               class="form-control"
+                               style="width:75px;">
+
+                        <button class="btn btn-sm btn-primary mt-1">
+                            Actualizar
+                        </button>
+                    </form>
+                </td>
+
+                <td>${{ "%.2f"|format(p.subtotal) }}</td>
+
+                <td>
+                    <form method="POST"
+                          action="{{ url_for('eliminar_carrito',
+                          producto_id=p.id) }}">
+
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <button class="btn btn-danger btn-sm">
+                            Eliminar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="text-right mt-4">
+    <h3>Total: ${{ "%.2f"|format(total) }}</h3>
+
+    <a href="{{ url_for('catalogo') }}"
+       class="btn btn-secondary">
+        Seguir comprando
+    </a>
+
+    <a href="{{ url_for('finalizar_compra') }}"
+       class="btn btn-primary">
+        Finalizar compra
+    </a>
+</div>
+
+{% else %}
+
+<div class="text-center py-5">
+    <h4>Tu carrito está vacío</h4>
+    <p class="text-muted">¡Descubre nuestros arreglos florales!</p>
+
+    <a href="{{ url_for('catalogo') }}"
+       class="btn btn-primary">
+        Ir al catálogo
+    </a>
+</div>
+
+{% endif %}
+
+{% endblock %}

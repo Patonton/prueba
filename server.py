@@ -15,6 +15,7 @@ import uuid
 from werkzeug.utils import secure_filename
 from flask_wtf.file import FileField, FileRequired, FileAllowed
 from flask_wtf.csrf import CSRFProtect
+from decimal import Decimal
 
 load_dotenv()  # lee las variables del archivo .env
 
@@ -94,7 +95,7 @@ class ProductoForm(FlaskForm):
     categoria_id = SelectField('Categoría', coerce=int)
     imagen = FileField('Imagen del producto', validators=[
         FileRequired(message='Selecciona una imagen'),
-        FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Solo se permiten imágenes JPG, PNG o WEBP')])
+        FileAllowed(['jpg', 'jpeg', 'png', 'webp'], 'Solo se permiten imágenes JPG, JPEG, PNG o WEBP')])
     disponible = BooleanField('Disponible', default=True)
     submit = SubmitField('Guardar producto')
     
@@ -297,6 +298,120 @@ def catalogo(categoria_id=None):
 
     return render_template('catalogo.html', categorias=categorias,
                            productos=productos, categoria_id=categoria_id)
+    
+    
+
+# ---------- CARRITO DE COMPRAS ----------
+
+@app.context_processor
+def carrito_contexto():
+    carrito = session.get('carrito', {})
+    cantidad = sum(carrito.values())
+    return {'cantidad_carrito': cantidad}
+
+
+# Agregar producto al carrito
+@app.route('/carrito/agregar/<int:producto_id>', methods=['POST'])
+def agregar_carrito(producto_id):
+
+    cur = database.connection.cursor()
+    cur.execute(
+        "SELECT id, nombre, disponible FROM productos WHERE id = %s",
+        (producto_id,)
+    )
+    producto = cur.fetchone()
+    cur.close()
+
+    if not producto or not producto['disponible']:
+        flash('Este producto no está disponible.', 'warning')
+        return redirect(url_for('catalogo'))
+
+    carrito = session.get('carrito', {})
+    producto_id = str(producto_id)
+
+    carrito[producto_id] = carrito.get(producto_id, 0) + 1
+
+    session['carrito'] = carrito
+    session.modified = True
+
+    flash('Producto agregado al carrito.', 'success')
+    return redirect(url_for('catalogo'))
+
+
+# Mostrar carrito
+@app.route('/carrito')
+def ver_carrito():
+
+    carrito = session.get('carrito', {})
+    productos_carrito = []
+    total = Decimal('0.00')
+
+    cur = database.connection.cursor()
+
+    for producto_id, cantidad in carrito.items():
+
+        cur.execute(
+            "SELECT id, nombre, precio_venta, imagen, disponible "
+            "FROM productos WHERE id = %s",
+            (producto_id,)
+        )
+
+        producto = cur.fetchone()
+
+        if producto and producto['disponible']:
+            producto['cantidad'] = cantidad
+            producto['subtotal'] = producto['precio_venta'] * cantidad
+
+            productos_carrito.append(producto)
+            total += producto['subtotal']
+
+    cur.close()
+
+    return render_template(
+        'carrito.html',
+        productos=productos_carrito,
+        total=total
+    )
+
+
+# Actualizar cantidad
+@app.route('/carrito/actualizar/<int:producto_id>', methods=['POST'])
+def actualizar_carrito(producto_id):
+
+    carrito = session.get('carrito', {})
+    producto_id = str(producto_id)
+
+    try:
+        cantidad = int(request.form.get('cantidad', 1))
+    except (ValueError, TypeError):
+        cantidad = 1
+
+    if producto_id in carrito:
+        if cantidad > 0:
+            carrito[producto_id] = min(cantidad, 99)
+        else:
+            carrito.pop(producto_id)
+
+    session['carrito'] = carrito
+    session.modified = True
+
+    return redirect(url_for('ver_carrito'))
+
+
+# Eliminar producto
+@app.route('/carrito/eliminar/<int:producto_id>', methods=['POST'])
+def eliminar_carrito(producto_id):
+
+    carrito = session.get('carrito', {})
+    carrito.pop(str(producto_id), None)
+
+    session['carrito'] = carrito
+    session.modified = True
+
+    flash('Producto eliminado del carrito.', 'info')
+    return redirect(url_for('ver_carrito'))
+
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

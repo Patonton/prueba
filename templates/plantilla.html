@@ -50,7 +50,16 @@
             {% endif %} 
             </div>
         </div>
+        
+    <a href="{{ url_for('ver_carrito') }}"
+   class="btn btn-outline-light mr-2">
 
+    🛒 Carrito
+    <span class="badge badge-light">
+        {{ cantidad_carrito }}
+    </span>
+
+</a>
     </nav>
 
     <div id="flashes">

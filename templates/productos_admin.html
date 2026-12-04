@@ -1,0 +1,65 @@
+{% extends "plantilla.html" %}
+
+{% block title %}TUXTEDO — Productos{% endblock %}
+
+{% block main %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Productos</h2>
+    <a href="{{ url_for('productos_formulario') }}" class="btn btn-primary btn-sm">Agregar producto</a>
+</div>
+
+{% if productos %}
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Compra</th>
+                <th>Venta</th>
+                <th>Estado</th>
+                <th>Última edición</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in productos %}
+            <tr>
+                <td>
+                    {% if p.imagen %}
+                    <img src="{{ url_for('static', filename='uploads/productos/' ~ p.imagen) }}"
+                         width="50" height="50" class="rounded" style="object-fit:cover;" alt="{{ p.nombre }}">
+                    {% else %}
+                    <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.categoria }}</td>
+                <td>${{ "%.2f"|format(p.precio_compra) }}</td>
+                <td>${{ "%.2f"|format(p.precio_venta) }}</td>
+                <td>
+                    {% if p.disponible %}
+                    <span class="badge badge-success">Disponible</span>
+                    {% else %}
+                    <span class="badge badge-secondary">Oculto</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted small">{{ p.fecha_ultima_edicion.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('producto_alternar', producto_id=p.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                            {% if p.disponible %}Ocultar{% else %}Mostrar{% endif %}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-center text-muted">Todavía no hay productos.</p>
+{% endif %}
+{% endblock %}
